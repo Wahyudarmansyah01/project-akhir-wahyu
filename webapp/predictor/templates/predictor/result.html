@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hasil Prediksi</title>
+</head>
+<body>
+    <h1>Hasil Prediksi</h1>
+    {% if error %}
+        <p style="color:red;">Error: {{ error }}</p>
+    {% else %}
+        <p>Harga terakhir: <strong>${{ last_price }}</strong></p>
+        <p>Sentimen hari ini: {{ sentiment }}</p>
+        <p>Prediksi harga besok: <strong>${{ prediction }}</strong></p>
+    {% endif %}
+    <br>
+    <a href="{% url 'dashboard' %}">Kembali ke Dashboard</a>
+</body>
+</html>

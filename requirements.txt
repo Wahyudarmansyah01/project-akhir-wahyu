@@ -1,0 +1,11 @@
+django>=4.2,<5.0
+pandas
+numpy
+yfinance
+tensorflow>=2.12
+scikit-learn
+nltk
+textblob
+newsapi-python
+matplotlib
+requests

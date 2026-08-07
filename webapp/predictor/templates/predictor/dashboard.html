@@ -1,0 +1,1210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Bitcoin | AI Sentiment</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #f7931a;
+            --primary-dark: #d67b0a;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #212529;
+            --text-muted: #6c757d;
+            --success: #198754;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #0dcaf0;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body { 
+            background: var(--bg); 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .card-dashboard { 
+            border: none; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+        }
+        .card-dashboard:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon { 
+            font-size: 2.5rem; 
+            color: var(--primary); 
+        }
+        
+        .filter-card { 
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); 
+            padding: 25px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 20px;
+        }
+        
+        .btn-primary-custom { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); 
+            border: none; 
+            color: white; 
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 12px 24px;
+            border-radius: 12px;
+        }
+        .btn-primary-custom:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(247,147,26,0.4);
+            color: white;
+        }
+        .btn-primary-custom:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-outline-custom { 
+            border: 2px solid var(--primary); 
+            color: var(--primary); 
+            background: transparent; 
+            transition: all 0.3s;
+            font-weight: 500;
+            border-radius: 25px;
+            padding: 8px 16px;
+        }
+        .btn-outline-custom:hover, 
+        .btn-outline-custom.active { 
+            background: var(--primary); 
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(247,147,26,0.3);
+        }
+        
+        #priceChart { 
+            max-height: 400px; 
+            width: 100% !important;
+        }
+        
+        .sentiment-badge { 
+            padding: 10px 20px; 
+            border-radius: 30px; 
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .period-btn { 
+            padding: 8px 15px; 
+            border-radius: 25px; 
+            margin: 3px; 
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        
+        .filter-section { 
+            border-left: 4px solid var(--primary); 
+            padding-left: 15px; 
+            margin-bottom: 25px; 
+        }
+        
+        .date-range-display { 
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); 
+            padding: 10px 15px; 
+            border-radius: 10px; 
+            font-size: 0.9rem; 
+            font-weight: 500;
+        }
+        
+        .advanced-toggle { 
+            cursor: pointer; 
+            color: var(--primary); 
+            text-decoration: none; 
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .advanced-toggle:hover { 
+            color: var(--primary-dark); 
+        }
+        
+        #loadingSpinner { 
+            display: none; 
+            width: 16px;
+            height: 16px;
+        }
+        
+        .prediction-table th {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .prediction-table td {
+            font-weight: 600;
+            padding: 12px 8px;
+        }
+        
+        .quick-stat {
+            padding: 12px 8px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .quick-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .nav-pills .nav-link.active {
+            background-color: var(--primary) !important;
+        }
+        .nav-pills .nav-link {
+            color: #495057;
+            border-radius: 25px;
+            padding: 8px 20px;
+            margin: 0 4px;
+        }
+        .nav-pills .nav-link:hover {
+            background-color: rgba(247,147,26,0.1);
+        }
+        
+        .detail-btn {
+            transition: all 0.3s ease;
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .detail-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(247,147,26,0.3);
+        }
+        
+        .chart-period-btn {
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .updating {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .period-btn { 
+                font-size: 0.75rem; 
+                padding: 6px 10px; 
+            }
+            .stat-icon { 
+                font-size: 2rem; 
+            }
+            .filter-card {
+                position: relative;
+                top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#">
+            <i class="fab fa-bitcoin me-2"></i> BTC Predictor Pro
+        </a>
+        <span class="navbar-text text-light">
+            <i class="fas fa-robot me-1"></i> AI LSTM + Sentiment Analysis
+        </span>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <div class="row g-4">
+        <!-- Filter Panel -->
+        <div class="col-lg-4">
+            <div class="card filter-card">
+                <h5 class="mb-4 fw-bold">
+                    <i class="fas fa-sliders-h me-2"></i>Filter & Konfigurasi
+                </h5>
+                <form id="filterForm" autocomplete="off">
+                    <!-- Simbol Selection -->
+                    <div class="filter-section">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-coins me-1"></i> Cryptocurrency
+                        </label>
+                        <select class="form-select" id="symbol" name="symbol">
+                            <option value="BTC-USD">₿ Bitcoin (BTC)</option>
+                            <option value="ETH-USD">Ξ Ethereum (ETH)</option>
+                            <option value="BNB-USD">🔶 Binance Coin (BNB)</option>
+                            <option value="ADA-USD">🔷 Cardano (ADA)</option>
+                            <option value="SOL-USD">💜 Solana (SOL)</option>
+                        </select>
+                        <small class="text-muted">*Model dioptimasi untuk BTC</small>
+                    </div>
+
+                    <!-- Period Selection -->
+                    <div class="filter-section">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-clock me-1"></i> Periode Analisis
+                        </label>
+                        
+                        <!-- Period Type Tabs -->
+                        <ul class="nav nav-pills mb-3" id="periodTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="daily-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#daily" type="button" role="tab" aria-selected="true">
+                                    <i class="fas fa-calendar-day me-1"></i> Harian
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="weekly-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#weekly" type="button" role="tab" aria-selected="false">
+                                    <i class="fas fa-calendar-week me-1"></i> Mingguan
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="monthly-tab" data-bs-toggle="pill" 
+                                        data-bs-target="#monthly" type="button" role="tab" aria-selected="false">
+                                    <i class="fas fa-calendar-alt me-1"></i> Bulanan
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <!-- Period Values -->
+                        <div class="tab-content" id="periodTabsContent">
+                            <div class="tab-pane fade show active" id="daily" role="tabpanel" aria-labelledby="daily-tab">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-custom period-btn active" 
+                                            data-period="days" data-value="7">7 Hari</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="days" data-value="30">30 Hari</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="days" data-value="90">90 Hari</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="days" data-value="180">180 Hari</button>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="weekly" role="tabpanel" aria-labelledby="weekly-tab">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="weeks" data-value="4">4 Minggu</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="weeks" data-value="8">8 Minggu</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="weeks" data-value="12">12 Minggu</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="weeks" data-value="26">26 Minggu</button>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="monthly" role="tabpanel" aria-labelledby="monthly-tab">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="months" data-value="1">1 Bulan</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="months" data-value="3">3 Bulan</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="months" data-value="6">6 Bulan</button>
+                                    <button type="button" class="btn btn-outline-custom period-btn" 
+                                            data-period="months" data-value="12">12 Bulan</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" name="period_type" id="periodType" value="days">
+                        <input type="hidden" name="period_value" id="periodValue" value="7">
+                        
+                        <div class="date-range-display mt-3">
+                            <i class="fas fa-info-circle me-1"></i> 
+                            Rentang: <strong id="dateRangeText">7 Hari Terakhir</strong>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Filters -->
+                    <div class="filter-section">
+                        <a class="advanced-toggle" data-bs-toggle="collapse" href="#advancedFilters" role="button" aria-expanded="false">
+                            <i class="fas fa-cog me-1"></i> Pengaturan Lanjutan 
+                            <i class="fas fa-chevron-down ms-1"></i>
+                        </a>
+                        <div class="collapse mt-3" id="advancedFilters">
+                            <div class="card card-body bg-light">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-smile me-1"></i> Sumber Sentimen
+                                    </label>
+                                    <select class="form-select" id="source" name="source">
+                                        <option value="cryptopanic">📰 CryptoPanic (Berita)</option>
+                                        <option value="twitter">🐦 Twitter API (Simulasi)</option>
+                                        <option value="reddit">🤖 Reddit API (Simulasi)</option>
+                                        <option value="fallback">📊 Fallback (Netral)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-brain me-1"></i> Model AI
+                                    </label>
+                                    <select class="form-select" id="model" name="model">
+                                        <option value="lstm">🧠 LSTM (Default)</option>
+                                        <option value="lstm_sentiment">🧠 LSTM + Sentimen</option>
+                                        <option value="ensemble">🧠 Ensemble (LSTM + GRU)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-chart-bar me-1"></i> Resolusi Data
+                                    </label>
+                                    <select class="form-select" id="interval" name="interval">
+                                        <option value="1h">Per Jam</option>
+                                        <option value="4h">4 Jam</option>
+                                        <option value="1d" selected>Harian</option>
+                                        <option value="1wk">Mingguan</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="fas fa-percentage me-1"></i> 
+                                        Ambang Keyakinan: <span id="confidenceValue">75%</span>
+                                    </label>
+                                    <input type="range" class="form-range" id="confidence" name="confidence" 
+                                           min="50" max="95" value="75" step="5">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary-custom btn-lg" id="updateButton">
+                            <i class="fas fa-sync-alt me-2"></i>Perbarui Prediksi
+                            <span class="spinner-border spinner-border-sm ms-2" id="loadingSpinner" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </span>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="resetButton">
+                            <i class="fas fa-undo me-2"></i>Reset Semua Filter
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Quick Stats -->
+                <div class="mt-4">
+                    <h6 class="fw-bold text-muted mb-3">
+                        <i class="fas fa-chart-pie me-1"></i> Statistik Cepat
+                    </h6>
+                    <div class="row g-2">
+                        <div class="col-4">
+                            <div class="quick-stat text-center">
+                                <div class="text-muted small">Volatilitas</div>
+                                <strong id="volatility" class="text-warning">—</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="quick-stat text-center">
+                                <div class="text-muted small">Volume</div>
+                                <strong id="avgVolume" class="text-info">—</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="quick-stat text-center">
+                                <div class="text-muted small">Trend</div>
+                                <strong id="trendDirection" class="text-success">—</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <!-- Current Price -->
+                <div class="col-md-6">
+                    <div class="card card-dashboard p-4 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3">
+                                <i class="fab fa-bitcoin"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1">Harga Saat Ini</h6>
+                                <h2 id="lastPrice" class="fw-bold mb-0">$—</h2>
+                                <small id="symbolDisplay" class="text-muted">BTC-USD</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Prediction -->
+                <div class="col-md-6">
+                    <div class="card card-dashboard p-4 h-100">
+                        <div class="d-flex align-items-center">
+                            <div class="stat-icon me-3">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-1">Prediksi Besok</h6>
+                                <h2 id="predictionPrice" class="fw-bold text-success mb-0">$—</h2>
+                                <small id="changePercent" class="text-muted">—</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Multi-timeframe Predictions -->
+                <div class="col-12">
+                    <div class="card card-dashboard p-4">
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-calendar-alt me-2"></i>Prediksi Multi-Jangka Waktu
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-borderless prediction-table">
+                                <thead>
+                                    <tr>
+                                        <th>Periode</th>
+                                        <th>H+1</th>
+                                        <th>H+7</th>
+                                        <th>H+30</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>📅 Harian</strong></td>
+                                        <td id="predDay1" class="text-primary">—</td>
+                                        <td id="predDay7">—</td>
+                                        <td id="predDay30">—</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary detail-btn" 
+                                                    onclick="handleDetailClick('days', 7)" type="button">
+                                                <i class="fas fa-search me-1"></i> Detail
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>📅 Mingguan</strong></td>
+                                        <td colspan="3" id="predWeekly" class="text-center">—</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary detail-btn" 
+                                                    onclick="handleDetailClick('weeks', 4)" type="button">
+                                                <i class="fas fa-search me-1"></i> Detail
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>📅 Bulanan</strong></td>
+                                        <td colspan="3" id="predMonthly" class="text-center">—</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary detail-btn" 
+                                                    onclick="handleDetailClick('months', 3)" type="button">
+                                                <i class="fas fa-search me-1"></i> Detail
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sentiment Analysis -->
+                <div class="col-12">
+                    <div class="card card-dashboard p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-newspaper me-2"></i>Analisis Sentimen Pasar
+                            </h6>
+                            <span id="sentimentBadge" class="sentiment-badge bg-secondary text-white">
+                                <i class="fas fa-minus-circle me-1"></i> Netral
+                            </span>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted fw-bold">Skor Sentimen:</small>
+                                <div class="progress mt-2" style="height: 10px;">
+                                    <div id="sentimentBar" class="progress-bar bg-warning" 
+                                         role="progressbar" style="width: 50%" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <small id="sentimentValue" class="text-muted mt-2 d-block">
+                                    Nilai: 0.00
+                                </small>
+                            </div>
+                            <div class="col-md-6">
+                                <small class="text-muted fw-bold">Keyakinan Model:</small>
+                                <div class="progress mt-2" style="height: 10px;">
+                                    <div id="confidenceBar" class="progress-bar bg-success" 
+                                         role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                                <small id="confidenceText" class="text-muted mt-2 d-block">
+                                    75%
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart -->
+                <div class="col-12">
+                    <div class="card card-dashboard p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">
+                                <i class="fas fa-chart-area me-2"></i>Grafik Harga & Prediksi
+                            </h6>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Chart period">
+                                <button class="btn btn-outline-secondary chart-period-btn active" 
+                                        data-chart-period="1w" type="button">1M</button>
+                                <button class="btn btn-outline-secondary chart-period-btn" 
+                                        data-chart-period="1m" type="button">1B</button>
+                                <button class="btn btn-outline-secondary chart-period-btn" 
+                                        data-chart-period="3m" type="button">3B</button>
+                                <button class="btn btn-outline-secondary chart-period-btn" 
+                                        data-chart-period="all" type="button">Semua</button>
+                            </div>
+                        </div>
+                        <canvas id="priceChart" style="max-height: 350px;"></canvas>
+                        <div class="mt-3 text-muted small">
+                            <span><i class="fas fa-circle text-primary me-1"></i> Historis</span>
+                            <span class="ms-3"><i class="fas fa-circle text-success me-1"></i> Prediksi</span>
+                            <span class="ms-3"><i class="fas fa-circle text-warning me-1"></i> Support/Resistance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ==================== GLOBAL VARIABLES ====================
+let priceChart = null;
+let currentPeriod = { type: 'days', value: 7 };
+let isUpdating = false;
+
+// ==================== INITIALIZATION ====================
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 Dashboard initialized');
+    updateDateRangeDisplay();
+    initEventListeners();
+    fetchPrediction();
+});
+
+// ==================== EVENT LISTENERS SETUP ====================
+function initEventListeners() {
+    // Period button click handlers
+    document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const tabPane = this.closest('.tab-pane');
+            if (tabPane) {
+                tabPane.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+            }
+            this.classList.add('active');
+            
+            currentPeriod.type = this.dataset.period;
+            currentPeriod.value = parseInt(this.dataset.value);
+            
+            document.getElementById('periodType').value = currentPeriod.type;
+            document.getElementById('periodValue').value = currentPeriod.value;
+            
+            updateDateRangeDisplay();
+            fetchPrediction();
+            
+            console.log(`📅 Period changed: ${currentPeriod.type} = ${currentPeriod.value}`);
+        });
+    });
+
+    // Tab change handlers
+    document.querySelectorAll('#periodTabs button').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function(e) {
+            const targetId = e.target.getAttribute('data-bs-target');
+            const targetPane = document.querySelector(targetId);
+            if (targetPane) {
+                const activeBtn = targetPane.querySelector('.period-btn.active') || 
+                                 targetPane.querySelector('.period-btn');
+                if (activeBtn && !activeBtn.classList.contains('active')) {
+                    activeBtn.click();
+                }
+            }
+            console.log(`🔄 Tab changed to: ${targetId}`);
+        });
+    });
+
+    // Chart period buttons
+    document.querySelectorAll('.chart-period-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.chart-period-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            console.log(`📊 Chart period: ${this.dataset.chartPeriod}`);
+        });
+    });
+
+    // Confidence slider
+    const confidenceSlider = document.getElementById('confidence');
+    if (confidenceSlider) {
+        confidenceSlider.addEventListener('input', function() {
+            const val = this.value;
+            document.getElementById('confidenceValue').textContent = val + '%';
+            document.getElementById('confidenceBar').style.width = val + '%';
+            document.getElementById('confidenceText').textContent = val + '%';
+        });
+    }
+
+    // Form submission
+    const filterForm = document.getElementById('filterForm');
+    if (filterForm) {
+        filterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            fetchPrediction();
+        });
+    }
+
+    // Reset button
+    const resetButton = document.getElementById('resetButton');
+    if (resetButton) {
+        resetButton.addEventListener('click', function() {
+            resetAllFilters();
+        });
+    }
+
+    console.log('✅ All event listeners initialized');
+}
+
+// ==================== DETAIL BUTTON HANDLER ====================
+function handleDetailClick(type, value) {
+    console.log(`🔍 Detail clicked: type=${type}, value=${value}`);
+    
+    // Update current period
+    currentPeriod.type = type;
+    currentPeriod.value = value;
+    
+    // Update hidden inputs
+    document.getElementById('periodType').value = type;
+    document.getElementById('periodValue').value = value;
+    
+    // Map type to tab ID
+    const tabMap = {
+        'days': 'daily',
+        'weeks': 'weekly',
+        'months': 'monthly'
+    };
+    
+    const tabId = tabMap[type];
+    if (!tabId) {
+        console.error('❌ Invalid period type:', type);
+        return;
+    }
+    
+    // Activate the correct tab
+    const tabButton = document.getElementById(`${tabId}-tab`);
+    if (!tabButton) {
+        console.error('❌ Tab button not found:', `${tabId}-tab`);
+        return;
+    }
+    
+    try {
+        // Use Bootstrap Tab API
+        const bsTab = bootstrap.Tab.getInstance(tabButton) || new bootstrap.Tab(tabButton);
+        bsTab.show();
+        
+        // Wait for tab to be visible, then click the matching period button
+        setTimeout(() => {
+            const tabPane = document.getElementById(tabId);
+            if (!tabPane) {
+                console.error('❌ Tab pane not found:', tabId);
+                return;
+            }
+            
+            // Find matching period button
+            const targetBtn = tabPane.querySelector(`.period-btn[data-period="${type}"][data-value="${value}"]`);
+            
+            if (targetBtn) {
+                console.log('✅ Found matching button, clicking...');
+                
+                // Remove active from all buttons in this pane
+                tabPane.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                
+                // Activate this button
+                targetBtn.classList.add('active');
+                
+                // Update current period
+                currentPeriod.type = type;
+                currentPeriod.value = value;
+                document.getElementById('periodType').value = type;
+                document.getElementById('periodValue').value = value;
+                
+                // Update display and fetch
+                updateDateRangeDisplay();
+                fetchPrediction();
+                
+                // Scroll to filter section smoothly
+                document.querySelector('.filter-card').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+                
+            } else {
+                console.warn('⚠️ No exact match, using first available button');
+                const firstBtn = tabPane.querySelector('.period-btn');
+                if (firstBtn) {
+                    firstBtn.click();
+                }
+            }
+        }, 300);
+        
+    } catch (error) {
+        console.error('❌ Error in handleDetailClick:', error);
+    }
+}
+
+// ==================== RESET FUNCTION ====================
+function resetAllFilters() {
+    console.log('🔄 Resetting all filters...');
+    
+    // Reset form
+    document.getElementById('filterForm').reset();
+    
+    // Reset confidence
+    document.getElementById('confidence').value = 75;
+    document.getElementById('confidenceValue').textContent = '75%';
+    document.getElementById('confidenceBar').style.width = '75%';
+    document.getElementById('confidenceText').textContent = '75%';
+    
+    // Reset to default period
+    const defaultBtn = document.querySelector('#daily .period-btn[data-value="7"]');
+    if (defaultBtn) {
+        // First activate daily tab
+        const dailyTab = document.getElementById('daily-tab');
+        if (dailyTab) {
+            const bsTab = bootstrap.Tab.getInstance(dailyTab) || new bootstrap.Tab(dailyTab);
+            bsTab.show();
+        }
+        
+        // Then click default button
+        setTimeout(() => {
+            defaultBtn.click();
+        }, 200);
+    }
+    
+    // Reset chart period buttons
+    document.querySelectorAll('.chart-period-btn').forEach(b => b.classList.remove('active'));
+    const defaultChartBtn = document.querySelector('.chart-period-btn[data-chart-period="1w"]');
+    if (defaultChartBtn) {
+        defaultChartBtn.classList.add('active');
+    }
+    
+    console.log('✅ Filters reset complete');
+}
+
+// ==================== FETCH PREDICTION ====================
+async function fetchPrediction() {
+    if (isUpdating) {
+        console.log('⏳ Already updating, skipping...');
+        return;
+    }
+    
+    const updateBtn = document.getElementById('updateButton');
+    const spinner = document.getElementById('loadingSpinner');
+    
+    isUpdating = true;
+    updateBtn.disabled = true;
+    spinner.style.display = 'inline-block';
+    
+    // Add updating animation to cards
+    document.querySelectorAll('.card-dashboard').forEach(card => {
+        card.classList.add('updating');
+    });
+    
+    try {
+        const params = new URLSearchParams({
+            symbol: document.getElementById('symbol').value,
+            period_type: currentPeriod.type,
+            period_value: currentPeriod.value,
+            source: document.getElementById('source').value,
+            model: document.getElementById('model').value,
+            interval: document.getElementById('interval').value,
+            confidence: document.getElementById('confidence').value
+        });
+        
+        const url = `/api/predict/?${params.toString()}`;
+        console.log('🌐 Fetching:', url);
+        
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errorText}`);
+        }
+        
+        const data = await response.json();
+        console.log('✅ Data received:', data);
+        
+        if (data.error) {
+            console.error('❌ Server error:', data.error);
+            showAlert('Error: ' + data.error, 'danger');
+            return;
+        }
+        
+        updateDashboard(data);
+        showAlert('Prediksi berhasil diperbarui!', 'success');
+        
+    } catch (error) {
+        console.error('❌ Fetch error:', error);
+        showAlert('Gagal mengambil data: ' + error.message, 'danger');
+        
+        // Try using dummy data as fallback
+        console.log('🔄 Using dummy data as fallback...');
+        useDummyData();
+        
+    } finally {
+        isUpdating = false;
+        updateBtn.disabled = false;
+        spinner.style.display = 'none';
+        
+        // Remove updating animation
+        document.querySelectorAll('.card-dashboard').forEach(card => {
+            card.classList.remove('updating');
+        });
+    }
+}
+
+// ==================== UPDATE DASHBOARD ====================
+function updateDashboard(data) {
+    console.log('📊 Updating dashboard with data...');
+    
+    // Update prices
+    document.getElementById('lastPrice').textContent = formatCurrency(data.last_price);
+    document.getElementById('symbolDisplay').textContent = data.symbol || 'BTC-USD';
+    document.getElementById('predictionPrice').textContent = formatCurrency(data.prediction);
+    
+    // Change percentage
+    if (data.last_price && data.prediction) {
+        const changePercent = ((data.prediction - data.last_price) / data.last_price * 100).toFixed(2);
+        const changeElement = document.getElementById('changePercent');
+        changeElement.textContent = `${changePercent > 0 ? '+' : ''}${changePercent}%`;
+        changeElement.className = `small ${changePercent > 0 ? 'text-success' : 'text-danger'}`;
+    }
+    
+    // Multi-timeframe predictions
+    document.getElementById('predDay1').textContent = formatCurrency(data.prediction_day1);
+    document.getElementById('predDay7').textContent = data.prediction_day7 ? formatCurrency(data.prediction_day7) : '—';
+    document.getElementById('predDay30').textContent = data.prediction_day30 ? formatCurrency(data.prediction_day30) : '—';
+    document.getElementById('predWeekly').textContent = data.prediction_weekly || 'Data tidak tersedia';
+    document.getElementById('predMonthly').textContent = data.prediction_monthly || 'Data tidak tersedia';
+    
+    // Sentiment
+    updateSentiment(data.sentiment);
+    
+    // Quick stats
+    document.getElementById('volatility').textContent = (data.volatility || '—') + '%';
+    document.getElementById('avgVolume').textContent = formatVolume(data.avg_volume);
+    document.getElementById('trendDirection').textContent = data.trend || '—';
+    
+    // Chart
+    if (data.chart_data) {
+        updateChart(data.chart_data);
+    }
+    
+    console.log('✅ Dashboard updated successfully');
+}
+
+// ==================== UPDATE SENTIMENT ====================
+function updateSentiment(sentiment) {
+    const badge = document.getElementById('sentimentBadge');
+    const value = document.getElementById('sentimentValue');
+    const bar = document.getElementById('sentimentBar');
+    
+    if (!sentiment || sentiment.score === undefined) {
+        badge.innerHTML = '<i class="fas fa-minus-circle me-1"></i> Tidak Tersedia';
+        badge.className = 'sentiment-badge bg-secondary text-white';
+        value.textContent = 'Nilai: —';
+        bar.style.width = '0%';
+        return;
+    }
+    
+    const score = parseFloat(sentiment.score) || 0;
+    const label = sentiment.label || 'Netral';
+    
+    // Update badge
+    let icon, badgeClass, barClass;
+    if (score > 0.3) {
+        icon = 'fa-smile';
+        badgeClass = 'bg-success text-white';
+        barClass = 'bg-success';
+    } else if (score < -0.3) {
+        icon = 'fa-frown';
+        badgeClass = 'bg-danger text-white';
+        barClass = 'bg-danger';
+    } else {
+        icon = 'fa-meh';
+        badgeClass = 'bg-warning text-dark';
+        barClass = 'bg-warning';
+    }
+    
+    badge.innerHTML = `<i class="fas ${icon} me-1"></i> ${label}`;
+    badge.className = `sentiment-badge ${badgeClass}`;
+    bar.className = `progress-bar ${barClass}`;
+    
+    value.textContent = `Nilai: ${score.toFixed(4)}`;
+    
+    // Update progress bar (map -1..1 to 0..100)
+    const barWidth = Math.max(0, Math.min(100, ((score + 1) / 2 * 100)));
+    bar.style.width = barWidth + '%';
+    bar.setAttribute('aria-valuenow', barWidth);
+}
+
+// ==================== UPDATE CHART ====================
+function updateChart(chartData) {
+    if (!chartData || !chartData.labels || !chartData.historical) {
+        console.warn('⚠️ Invalid chart data');
+        return;
+    }
+    
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    
+    // Destroy existing chart
+    if (priceChart) {
+        priceChart.destroy();
+        priceChart = null;
+    }
+    
+    const datasets = [
+        {
+            label: 'Harga Historis',
+            data: chartData.historical,
+            borderColor: '#3498db',
+            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 0
+        }
+    ];
+    
+    let labels = chartData.labels;
+    
+    // Add prediction data if available
+    if (chartData.predictions && chartData.predictions.length > 0) {
+        const predLabels = chartData.future_dates || [];
+        labels = [...chartData.labels, ...predLabels];
+        
+        const histData = [...chartData.historical, ...Array(predLabels.length).fill(null)];
+        const predData = [...Array(chartData.historical.length).fill(null), ...chartData.predictions];
+        
+        datasets[0].data = histData;
+        
+        datasets.push({
+            label: 'Prediksi',
+            data: predData,
+            borderColor: '#2ecc71',
+            backgroundColor: 'rgba(46, 204, 113, 0.1)',
+            borderWidth: 2,
+            borderDash: [5, 5],
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3
+        });
+    }
+    
+    // Add support/resistance if available
+    if (chartData.support_resistance && chartData.support_resistance.length > 0) {
+        datasets.push({
+            label: 'Support/Resistance',
+            data: chartData.support_resistance,
+            borderColor: '#f39c12',
+            backgroundColor: 'transparent',
+            borderWidth: 1,
+            borderDash: [2, 2],
+            fill: false,
+            pointRadius: 0
+        });
+    }
+    
+    priceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: { 
+                        usePointStyle: true, 
+                        padding: 20,
+                        font: { size: 11 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            if (label) label += ': ';
+                            if (context.parsed.y !== null) {
+                                label += '$' + context.parsed.y.toLocaleString('en-US', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+                            }
+                            return label;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString('en-US');
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    console.log('📈 Chart updated');
+}
+
+// ==================== USE DUMMY DATA (FALLBACK) ====================
+function useDummyData() {
+    console.log('📦 Generating dummy data...');
+    
+    const basePrice = 67000;
+    const dummyData = {
+        symbol: 'BTC-USD',
+        last_price: basePrice,
+        prediction: basePrice * 1.02,
+        prediction_day1: basePrice * 1.02,
+        prediction_day7: basePrice * 1.05,
+        prediction_day30: basePrice * 1.10,
+        prediction_weekly: formatCurrency(basePrice * 1.05),
+        prediction_monthly: formatCurrency(basePrice * 1.10),
+        sentiment: {
+            score: 0.35,
+            label: 'Positif'
+        },
+        volatility: 2.5,
+        avg_volume: 28500000,
+        trend: 'Bullish 📈',
+        confidence: 75,
+        chart_data: {
+            labels: Array.from({length: 30}, (_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() - (30 - i));
+                return d.toISOString().split('T')[0];
+            }),
+            historical: Array.from({length: 30}, () => basePrice + (Math.random() - 0.5) * 5000),
+            predictions: Array.from({length: 7}, (_, i) => basePrice * (1.02 + i * 0.01)),
+            future_dates: Array.from({length: 7}, (_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() + i + 1);
+                return d.toISOString().split('T')[0];
+            }),
+            support_resistance: [basePrice * 0.95, basePrice * 1.05]
+        }
+    };
+    
+    updateDashboard(dummyData);
+    showAlert('Menggunakan data simulasi (offline mode)', 'warning');
+}
+
+// ==================== HELPER FUNCTIONS ====================
+function updateDateRangeDisplay() {
+    const type = currentPeriod.type;
+    const value = currentPeriod.value;
+    let text = '';
+    
+    switch(type) {
+        case 'days': text = `${value} Hari Terakhir`; break;
+        case 'weeks': text = `${value} Minggu Terakhir`; break;
+        case 'months': text = `${value} Bulan Terakhir`; break;
+    }
+    
+    document.getElementById('dateRangeText').textContent = text;
+}
+
+function formatCurrency(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    const num = parseFloat(value);
+    if (isNaN(num)) return '—';
+    return '$' + num.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function formatVolume(value) {
+    if (!value) return '—';
+    const num = parseFloat(value);
+    if (isNaN(num)) return '—';
+    if (num >= 1e9) return (num / 1e9).toFixed(1) + 'B';
+    if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+    if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+    return num.toFixed(0);
+}
+
+function showAlert(message, type = 'info') {
+    // Create alert element
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+    alertDiv.style.zIndex = '9999';
+    alertDiv.style.minWidth = '300px';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        alertDiv.classList.remove('show');
+        setTimeout(() => alertDiv.remove(), 300);
+    }, 3000);
+}
+
+// Expose handleDetailClick globally
+window.handleDetailClick = handleDetailClick;
+window.setPeriod = handleDetailClick; // For backwards compatibility
+
+console.log('✅ Dashboard script loaded successfully');
+</script>
+
+</body>
+</html>
