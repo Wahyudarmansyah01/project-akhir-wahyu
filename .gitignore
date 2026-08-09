@@ -1,0 +1,16 @@
+﻿venv/
+.venv/
+env/
+ENV/
+
+__pycache__/
+*.py[cod]
+
+.env
+.env.*
+
+.streamlit/secrets.toml
+
+.vscode/
+
+*.log
